@@ -8,11 +8,14 @@
     "migrate": "node --env-file-if-exists=../.env db/migrate.js"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.3",
     "pg": "^8.16.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.5.8",
     "supertest": "^7.1.0",
     "vitest": "^5.0.3"
   }

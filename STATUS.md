@@ -3,20 +3,21 @@
 Catatan bersama tim. Perbarui setiap kali ada pekerjaan selesai atau keputusan baru.
 
 ## Terakhir diperbarui
-2026-10-11 · Andrew (DevOps)
+2026-10-11 · Nexon (Front End)
 
 ## Selesai
 - PRD v0.2 (`docs/PRD.md`), prototype klik + Figma, logo Alur Node.
-- Kerangka repo: web (React + Vite + Tailwind v4), API Express siap Vercel, skema database awal (`db/migrations/001_init.sql`), `GET /api/health`, CI build + tes.
+- Kerangka repo (PR #1): web (React + Vite + Tailwind v4), API Express siap Vercel, skema database awal (`db/migrations/001_init.sql`), `GET /api/health`, CI build + tes.
 
 ## Sedang dikerjakan
-- (kosong)
+- Davie: API P0 (auth, akun demo, CRUD Board/List/Card/Checklist, reset demo) di PR #2. Referensi: `docs/API.md`.
+- Nexon: halaman P0 (Landing, Masuk/Daftar, Daftar Board, Isi Board dengan dnd-kit, Modal Card, tema terang/gelap) di PR #3, dibangun di atas PR #2.
 
 ## Berikutnya (P0)
 | Siapa | Pekerjaan |
 |---|---|
-| Davie | Auth (daftar, masuk, keluar, akun demo, JWT cookie httpOnly), CRUD Board/List/Card/Checklist, urutan `position` |
-| Nexon | Halaman Landing, Masuk/Daftar, Daftar Board, Isi Board dengan dnd-kit, Modal Card, sesuai prototype |
+| Davie | Setelah PR #2: lonceng notifikasi, pengingat (`/api/cron/reminders`), lampiran (P1) |
+| Nexon | Setelah PR #3: lonceng notifikasi, pengaturan notifikasi, lampiran di Modal Card (P1) |
 | Jarvis | Test plan dari PRD + prototype |
 | Andrew | Project Vercel, database Neon/Supabase, env `DATABASE_URL` `JWT_SECRET` `CRON_SECRET` |
 

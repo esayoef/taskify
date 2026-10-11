@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+/* Token warna diambil dari prototype (design/taskify-prototype.html). Tema gelap lewat class .dark di <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #ffffff; --bg2: #F4F8FD; --fg: #0B1220; --muted: #4A5568; --line: rgba(0,0,0,.10);
+  --glass: rgba(255,255,255,.30); --glass-solid: rgba(255,255,255,.72); --glass-hi: rgba(255,255,255,.25);
+  --glow1: #60B1FF; --glow2: #319AFF; --cta: rgba(0,132,255,.80);
+  --chip: rgba(0,132,255,.08); --chip-fg: #0064C2;
+  --modal: rgba(255,255,255,.94); --backdrop: rgba(20,50,110,.22);
+  color-scheme: light;
+}
+:root.dark {
+  --bg: #070B14; --bg2: #0D1424; --fg: #EEF3FB; --muted: #A3AEC2; --line: rgba(255,255,255,.12);
+  --glass: rgba(255,255,255,.06); --glass-solid: rgba(16,24,40,.78); --glass-hi: rgba(255,255,255,.12);
+  --glow1: #1E5FA8; --glow2: #0B4C9C; --chip: rgba(96,177,255,.12); --chip-fg: #8CC8FF;
+  --modal: rgba(17,25,42,.95); --backdrop: rgba(0,0,0,.5);
+  color-scheme: dark;
+}
+
+@theme {
+  --font-display: "Fustat", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --color-brand: #0084FF;
+  --color-high: #FF801E;
+  --color-mid: #E5A800;
+  --color-low: #2FB37E;
+  --color-danger: #E5484D;
+  --color-bg: var(--bg);
+  --color-bg2: var(--bg2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-glass: var(--glass-solid);
+  --color-chip: var(--chip);
+  --color-chip-fg: var(--chip-fg);
+}
+
+html, body { background: var(--bg); color: var(--fg); }
+body { margin: 0; -webkit-font-smoothing: antialiased; font-family: var(--font-sans); }

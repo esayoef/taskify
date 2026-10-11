@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from './lib/api.js';
 import { matchRoute, navigate, usePath } from './lib/router.js';
 import { Nav } from './components/Nav.jsx';
+import { ThemeToggle } from './components/ThemeToggle.jsx';
 import { NetworkBg } from './components/NetworkBg.jsx';
 import { ToastProvider, useToast } from './components/Toast.jsx';
 import { Hero, Landing } from './pages/Landing.jsx';
@@ -92,9 +93,10 @@ function Shell() {
         <div className="main app page-in" key={path}>
           <Nav user={isApp ? user : null} onLogout={logout} />
           {page}
+          <footer className="copy">© 2026 Eza Efrizal</footer>
         </div>
       </div>
-      <button className="btn-glass theme-btn" type="button" onClick={toggleTheme}>{dark ? 'Versi terang' : 'Versi gelap'}</button>
+      <ThemeToggle dark={dark} onToggle={toggleTheme} />
     </>
   );
 }

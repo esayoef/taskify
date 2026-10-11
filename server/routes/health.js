@@ -1,15 +1,13 @@
 import { Router } from 'express';
-import { getPool } from '../db/pool.js';
 
 export const healthRouter = Router();
 
-// Dipanggil n8n tiap 15 menit. DB dicek hanya kalau DATABASE_URL tersedia.
+// Dipanggil n8n tiap 15 menit. DB dicek hanya kalau sudah diatur.
 healthRouter.get('/', async (req, res) => {
   const body = { ok: true, time: new Date().toISOString(), db: 'skipped' };
-  const pool = getPool();
-  if (pool) {
+  if (req.app.locals.hasDb()) {
     try {
-      await pool.query('select 1');
+      await req.app.locals.db().query('select 1');
       body.db = 'ok';
     } catch {
       body.ok = false;

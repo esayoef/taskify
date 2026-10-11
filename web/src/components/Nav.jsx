@@ -1,5 +1,6 @@
 import { Logo } from './Logo.jsx';
 import { Arrow } from './Icons.jsx';
+import { NotificationBell } from './NotificationBell.jsx';
 import { navigate } from '../lib/router.js';
 
 export function Nav({ user, onLogout, inert }) {
@@ -12,6 +13,7 @@ export function Nav({ user, onLogout, inert }) {
         <>
           <div className="links"><a onClick={() => navigate('/boards')}>Board saya</a></div>
           <div className="user">
+            <NotificationBell />
             <span className="avatar" title={user.name}>{user.name[0]?.toUpperCase()}</span>
             <button className="btn-glass" type="button" onClick={onLogout}>Keluar</button>
           </div>

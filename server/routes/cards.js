@@ -34,10 +34,21 @@ cardsRouter.patch('/:id', wrap(async (req, res) => {
     dueAt = b.due_at === null ? null : new Date(b.due_at);
     if (dueAt && Number.isNaN(dueAt.getTime())) throw new HttpError(400, 'Tanggal tenggat tidak valid');
   }
+  let remindAt = card.remind_at;
+  if (b.remind_at !== undefined) {
+    remindAt = b.remind_at === null ? null : new Date(b.remind_at);
+    if (remindAt && Number.isNaN(remindAt.getTime())) throw new HttpError(400, 'Waktu pengingat tidak valid');
+  }
+  const remindBell = b.remind_bell === undefined ? card.remind_bell : Boolean(b.remind_bell);
+  const remindEmail = b.remind_email === undefined ? card.remind_email : Boolean(b.remind_email);
+  // Jam pengingat diubah: kirim ulang pada jam yang baru.
+  const changed = b.remind_at !== undefined && (remindAt?.getTime() ?? null) !== (card.remind_at ? new Date(card.remind_at).getTime() : null);
+  const remindedAt = changed ? null : card.reminded_at;
   const pos = position(b.position) ?? (listId !== card.list_id ? await nextPosition(db, 'cards', 'list_id', listId) : card.position);
   const r = await db.query(
     `update cards set list_id = $1, title = $2, description = $3, priority = $4, due_at = $5, remind = $6,
-       position = $7, updated_at = now() where id = $8 returning *`,
+       position = $7, remind_at = $9, remind_bell = $10, remind_email = $11, reminded_at = $12, updated_at = now()
+     where id = $8 returning *`,
     [
       listId,
       text(b.title, 'Judul card', { max: 120, required: false }) ?? card.title,
@@ -47,6 +58,10 @@ cardsRouter.patch('/:id', wrap(async (req, res) => {
       b.remind ?? card.remind,
       pos,
       card.id,
+      remindAt,
+      remindBell,
+      remindEmail,
+      remindedAt,
     ],
   );
   res.json({ card: r.rows[0] });

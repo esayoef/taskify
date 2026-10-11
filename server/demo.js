@@ -43,9 +43,9 @@ export async function resetDemo(db) {
     }
     for (const [i, [list, title, desc, priority, dueIn, ...items]] of b.cards.entries()) {
       const card = (await db.query(
-        `insert into cards (list_id, title, description, priority, due_at, remind, position)
-         values ($1, $2, $3, $4, $5, $6, $7) returning id`,
-        [lists[list], title, desc, priority, dueIn === null ? null : day(dueIn), dueIn === null ? 'none' : 'day_before', i + 1],
+        `insert into cards (list_id, title, description, priority, due_at, remind_at, remind_email, position)
+         values ($1, $2, $3, $4, $5, $6, false, $7) returning id`,
+        [lists[list], title, desc, priority, dueIn === null ? null : day(dueIn), dueIn >= 2 ? day(dueIn - 1) : null, i + 1],
       )).rows[0];
       for (const [j, [text, done = false]] of items.entries()) {
         await db.query('insert into checklist_items (card_id, text, done, position) values ($1, $2, $3, $4)', [card.id, text, done, j + 1]);

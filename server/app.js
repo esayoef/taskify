@@ -8,6 +8,7 @@ import { boardsRouter } from './routes/boards.js';
 import { listsRouter } from './routes/lists.js';
 import { cardsRouter, checklistRouter } from './routes/cards.js';
 import { cronRouter } from './routes/cron.js';
+import { notificationsRouter } from './routes/notifications.js';
 import { HttpError } from './http.js';
 
 // db: objek dengan query(sql, params) -> { rows }. Default pool PostgreSQL dari DATABASE_URL; tes memakai PGlite.
@@ -29,6 +30,7 @@ export function createApp({ db } = {}) {
   app.use('/api/lists', requireUser, listsRouter);
   app.use('/api/cards', requireUser, cardsRouter);
   app.use('/api/checklist', requireUser, checklistRouter);
+  app.use('/api/notifications', requireUser, notificationsRouter);
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'Endpoint tidak ditemukan' }));
   app.use((err, req, res, next) => {

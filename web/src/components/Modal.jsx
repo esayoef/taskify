@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
-// Dialog kaca dengan animasi masuk/keluar. Esc dan klik latar menutup; fokus kembali ke elemen asal.
+// Dialog kaca dengan animasi masuk/keluar, dirender di body supaya di atas saklar tema. Esc dan klik latar menutup; fokus kembali ke elemen asal.
 export function Modal({ onClose, children, label }) {
   const [closing, setClosing] = useState(false);
   const box = useRef(null);
@@ -23,11 +24,12 @@ export function Modal({ onClose, children, label }) {
     };
   }, []);
 
-  return (
+  return createPortal(
     <div className={`backdrop${closing ? ' closing' : ''}`} onMouseDown={(e) => e.target === e.currentTarget && close.current()}>
       <div className="modal panel" role="dialog" aria-modal="true" aria-label={label} ref={box}>
         {children(() => close.current())}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

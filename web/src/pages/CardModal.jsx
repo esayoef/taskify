@@ -1,12 +1,27 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
-import { PRIORITY, REMIND, fromDateInput, toDateInput } from '../lib/format.js';
+import { PRIORITY, fromDateInput, fromDateTime, toDateInput, toTimeInput } from '../lib/format.js';
 import { Modal } from '../components/Modal.jsx';
+import { Bell, Mail } from '../components/Icons.jsx';
+
+// Isian pengingat. Default saat baru dinyalakan: tanggal tenggat (atau besok) jam 09.00.
+function remindForm(card) {
+  const fallback = card.due_at ? new Date(card.due_at) : new Date(Date.now() + 864e5);
+  return {
+    remindOn: Boolean(card.remind_at),
+    remindDate: toDateInput(card.remind_at ?? fallback),
+    remindTime: card.remind_at ? toTimeInput(card.remind_at) : '09:00',
+    remindBell: card.remind_bell ?? true,
+    remindEmail: card.remind_email ?? true,
+    savedRemind: card.remind_at ? new Date(card.remind_at).toISOString() : null,
+    sent: Boolean(card.reminded_at),
+  };
+}
 
 // Detail card. Field utama disimpan lewat tombol Simpan; checklist langsung tersimpan saat dicentang.
 export function CardModal({ cardId, listId, lists, onClose, onChanged }) {
   const isNew = !cardId;
-  const [form, setForm] = useState(isNew ? { title: '', description: '', list_id: listId, priority: 'medium', due: '', remind: 'none' } : null);
+  const [form, setForm] = useState(isNew ? { title: '', description: '', list_id: listId, priority: 'medium', due: '', ...remindForm({}) } : null);
   const [items, setItems] = useState([]);
   const [newItem, setNewItem] = useState('');
   const [err, setErr] = useState('');
@@ -17,7 +32,7 @@ export function CardModal({ cardId, listId, lists, onClose, onChanged }) {
   useEffect(() => {
     if (isNew) return;
     api(`/cards/${cardId}`).then(({ card, checklist }) => {
-      setForm({ title: card.title, description: card.description, list_id: card.list_id, priority: card.priority, due: toDateInput(card.due_at), remind: card.remind });
+      setForm({ title: card.title, description: card.description, list_id: card.list_id, priority: card.priority, due: toDateInput(card.due_at), ...remindForm(card) });
       setItems(checklist);
     }).catch((e) => setErr(e.message));
   }, [cardId]);
@@ -54,10 +69,17 @@ export function CardModal({ cardId, listId, lists, onClose, onChanged }) {
         async function save() {
           const title = form.title.trim();
           if (!title) return setErr('Judul wajib diisi.');
+          const remindAt = form.remindOn ? fromDateTime(form.remindDate, form.remindTime) : null;
+          if (form.remindOn) {
+            if (!remindAt) return setErr('Isi tanggal dan jam pengingat.');
+            if (!form.remindBell && !form.remindEmail) return setErr('Pilih lonceng, email, atau keduanya.');
+            if (remindAt !== form.savedRemind && new Date(remindAt) <= new Date()) return setErr('Jam pengingat sudah lewat.');
+          }
           setBusy(true);
           setErr('');
           try {
-            const body = { title, description: form.description.trim(), priority: form.priority, due_at: fromDateInput(form.due), remind: form.remind };
+            const body = { title, description: form.description.trim(), priority: form.priority, due_at: fromDateInput(form.due),
+              remind_at: remindAt, remind_bell: form.remindBell, remind_email: form.remindEmail };
             if (isNew) {
               const { card } = await api(`/lists/${form.list_id}/cards`, { method: 'POST', body: { title } });
               await api(`/cards/${card.id}`, { method: 'PATCH', body });
@@ -95,10 +117,30 @@ export function CardModal({ cardId, listId, lists, onClose, onChanged }) {
                 </select></div>
               <div className="field"><label htmlFor="m-due">Tenggat</label>
                 <input id="m-due" type="date" value={form.due} onChange={set('due')} /></div>
-              <div className="field"><label htmlFor="m-remind">Pengingat</label>
-                <select id="m-remind" value={form.remind} onChange={set('remind')}>
-                  {Object.entries(REMIND).map(([v, n]) => <option key={v} value={v}>{n}</option>)}
-                </select></div>
+            </div>
+
+            <div className="msec remind">
+              <label className="remind-on">
+                <input type="checkbox" checked={form.remindOn} onChange={(e) => setForm({ ...form, remindOn: e.target.checked })} />
+                <span><b>Ingatkan saya</b><small>Pilih hari dan jam, lalu kirim lewat lonceng, email, atau keduanya.</small></span>
+              </label>
+              {form.remindOn && (
+                <>
+                  <div className="two">
+                    <div className="field"><label htmlFor="m-rdate">Tanggal</label>
+                      <input id="m-rdate" type="date" value={form.remindDate} onChange={set('remindDate')} /></div>
+                    <div className="field"><label htmlFor="m-rtime">Jam</label>
+                      <input id="m-rtime" type="time" value={form.remindTime} onChange={set('remindTime')} /></div>
+                  </div>
+                  <div className="via" role="group" aria-label="Kirim lewat">
+                    <label className={form.remindBell ? 'on' : ''}><input type="checkbox" checked={form.remindBell}
+                      onChange={(e) => setForm({ ...form, remindBell: e.target.checked })} /><Bell size={15} /> Lonceng</label>
+                    <label className={form.remindEmail ? 'on' : ''}><input type="checkbox" checked={form.remindEmail}
+                      onChange={(e) => setForm({ ...form, remindEmail: e.target.checked })} /><Mail size={15} /> Email</label>
+                  </div>
+                  {form.sent && fromDateTime(form.remindDate, form.remindTime) === form.savedRemind && <p className="hint">Pengingat ini sudah terkirim. Ubah tanggal atau jam untuk mengirim lagi.</p>}
+                </>
+              )}
             </div>
 
             {!isNew && (

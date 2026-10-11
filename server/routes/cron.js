@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { HttpError, wrap } from '../http.js';
 import { resetDemo } from '../demo.js';
+import { runReminders } from '../reminders.js';
 
 export const cronRouter = Router();
 
@@ -14,4 +15,9 @@ cronRouter.use((req, res, next) => {
 cronRouter.post('/reset-demo', wrap(async (req, res) => {
   await resetDemo(req.app.locals.db());
   res.json({ ok: true });
+}));
+
+// Dijadwalkan tiap menit (Supabase pg_cron): kirim lonceng + email untuk pengingat yang jamnya sudah tiba.
+cronRouter.post('/reminders', wrap(async (req, res) => {
+  res.json({ ok: true, ...(await runReminders(req.app.locals.db())) });
 }));

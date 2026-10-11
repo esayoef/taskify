@@ -55,6 +55,8 @@ describe('auth', () => {
     expect(res.body.user.isDemo).toBe(true);
     const boards = (await agent.get('/api/boards')).body.boards;
     expect(boards.map((b) => b.name)).toEqual(['Proyek Taskify', 'Belajar']);
+    expect(boards[0].card_count).toBe(6);
+    expect(boards[0].lists.map((l) => l.card_count)).toEqual([2, 2, 1, 1]);
     const detail = (await agent.get(`/api/boards/${boards[0].id}`)).body;
     expect(detail.lists.map((l) => l.name)).toEqual(['To Do', 'Doing', 'Review', 'Done']);
     expect(detail.cards).toHaveLength(6);

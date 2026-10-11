@@ -14,7 +14,7 @@ Aplikasi manajemen tugas ala kanban (Board, List, Card, Checklist, pengingat ten
 ## Menjalankan lokal
 ```bash
 npm install
-cp .env.example .env      # isi DATABASE_URL dan JWT_SECRET
+cp .env.example .env      # isi DATABASE_URL dan JWT_SECRET (tanpa DATABASE_URL, API memakai PGlite di memori)
 npm run migrate           # buat tabel
 npm run dev:api           # API di http://localhost:3001
 npm run dev:web           # web di http://localhost:5173 (proxy /api ke 3001)

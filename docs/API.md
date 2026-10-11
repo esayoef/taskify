@@ -17,7 +17,7 @@ Data milik user lain selalu dijawab 404.
 ## Board, List, Card, Checklist (butuh login)
 | Method | Path | Body | Respons |
 |---|---|---|---|
-| GET | `/api/boards` | – | `{boards: [{id, name, color, card_count}]}` |
+| GET | `/api/boards` | – | `{boards: [{id, name, color, card_count, lists: [{id, name, card_count}]}]}` |
 | POST | `/api/boards` | `{name, color?}` | 201 `{board}`, otomatis berisi list To Do, Doing, Review, Done |
 | GET | `/api/boards/:id` | – | `{board, lists, cards}`; card berisi `checklist_total`, `checklist_done`, `attachment_count` |
 | PATCH | `/api/boards/:id` | `{name?, color?}` | `{board}` |

@@ -5,13 +5,22 @@ import { nextPosition, ownBoard } from '../owned.js';
 export const DEFAULT_LISTS = ['To Do', 'Doing', 'Review', 'Done'];
 export const boardsRouter = Router();
 
+// Daftar board dengan ringkasan per list (jumlah card) untuk bar proporsi di halaman Daftar Board.
 boardsRouter.get('/', wrap(async (req, res) => {
-  const r = await req.app.locals.db().query(
-    `select b.id, b.name, b.color, b.created_at,
-       (select count(*) from cards c join lists l on l.id = c.list_id where l.board_id = b.id)::int as card_count
-     from boards b where b.user_id = $1 order by b.created_at, b.id`, [req.userId],
-  );
-  res.json({ boards: r.rows });
+  const db = req.app.locals.db();
+  const boards = (await db.query(
+    'select id, name, color, created_at from boards where user_id = $1 order by created_at, id', [req.userId],
+  )).rows;
+  const lists = (await db.query(
+    `select l.id, l.board_id, l.name, (select count(*) from cards c where c.list_id = l.id)::int as card_count
+     from lists l join boards b on b.id = l.board_id where b.user_id = $1 order by l.position, l.id`, [req.userId],
+  )).rows;
+  res.json({
+    boards: boards.map((b) => {
+      const own = lists.filter((l) => Number(l.board_id) === Number(b.id)).map(({ board_id, ...l }) => l);
+      return { ...b, lists: own, card_count: own.reduce((n, l) => n + l.card_count, 0) };
+    }),
+  });
 }));
 
 boardsRouter.post('/', wrap(async (req, res) => {

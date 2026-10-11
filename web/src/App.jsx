@@ -1,31 +1,104 @@
 import { useEffect, useState } from 'react';
-import { Logo } from './components/Logo.jsx';
+import { api } from './lib/api.js';
+import { matchRoute, navigate, usePath } from './lib/router.js';
+import { Nav } from './components/Nav.jsx';
+import { NetworkBg } from './components/NetworkBg.jsx';
+import { ToastProvider, useToast } from './components/Toast.jsx';
+import { Hero, Landing } from './pages/Landing.jsx';
+import { Auth } from './pages/Auth.jsx';
+import { Boards } from './pages/Boards.jsx';
+import { Board } from './pages/Board.jsx';
 
-// Kerangka awal. Halaman Landing, Masuk, Daftar Board, Isi Board, dan Modal Card dibangun Nexon sesuai prototype.
-export default function App() {
-  const [api, setApi] = useState('memeriksa...');
+function useTheme() {
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
+  const toggle = () => {
+    const apply = () => {
+      const next = !document.documentElement.classList.contains('dark');
+      document.documentElement.classList.toggle('dark', next);
+      try { localStorage.setItem('taskify-theme', next ? 'dark' : 'light'); } catch {}
+      setDark(next);
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
+    if (document.startViewTransition) return document.startViewTransition(apply);
+    document.documentElement.classList.add('theme-anim');
+    apply();
+    setTimeout(() => document.documentElement.classList.remove('theme-anim'), 700);
+  };
+  return [dark, toggle];
+}
+
+function Shell() {
+  const path = usePath();
+  const route = matchRoute(path);
+  const [user, setUser] = useState(undefined); // undefined = masih dicek
+  const [demoBusy, setDemoBusy] = useState(false);
+  const [dark, toggleTheme] = useTheme();
+  const toast = useToast();
 
   useEffect(() => {
-    fetch('/api/health')
-      .then((r) => r.json())
-      .then((b) => setApi(b.ok ? 'tersambung' : 'bermasalah'))
-      .catch(() => setApi('belum jalan'));
+    api('/auth/me').then((r) => setUser(r.user)).catch(() => setUser(null));
   }, []);
 
+  const isApp = route.name === 'boards' || route.name === 'board';
+  const isAuth = route.name === 'login' || route.name === 'register';
+
+  // Rute yang butuh login diarahkan ke /login; yang sudah login tidak perlu melihat form masuk.
+  useEffect(() => {
+    if (user === undefined) return;
+    if (isApp && !user) navigate('/login', { replace: true });
+    if (isAuth && user) navigate('/boards', { replace: true });
+    if (route.name === 'notfound') navigate(user ? '/boards' : '/', { replace: true });
+  }, [user, path]);
+
+  useEffect(() => {
+    document.body.classList.toggle('is-app', isApp);
+    document.body.classList.toggle('is-auth', isAuth);
+  }, [isApp, isAuth]);
+
+  const login = (u) => { setUser(u); navigate('/boards'); };
+  async function demo() {
+    setDemoBusy(true);
+    try {
+      login((await api('/auth/demo', { method: 'POST' })).user);
+    } catch (e) {
+      toast(e.message);
+    } finally {
+      setDemoBusy(false);
+    }
+  }
+  async function logout() {
+    await api('/auth/logout', { method: 'POST' }).catch(() => {});
+    setUser(null);
+    navigate('/');
+  }
+
+  const ready = user !== undefined;
+  let page = null;
+  if (route.name === 'landing') page = <Landing onDemo={demo} busy={demoBusy} />;
+  else if (isAuth) page = <Auth key={route.name} mode={route.name} onLogin={login} onDemo={demo} busy={demoBusy} />;
+  else if (ready && user && route.name === 'boards') page = <Boards user={user} />;
+  else if (ready && user && route.name === 'board') page = <Board key={route.id} id={route.id} user={user} />;
+
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col items-start justify-center gap-6 px-4">
-      <Logo />
-      <h1 className="font-display text-5xl font-bold tracking-tight">
-        Kerja lebih rapi, <span className="text-brand">selesai lebih cepat</span>
-      </h1>
-      <p className="text-muted">Status API: {api}</p>
-      <button
-        type="button"
-        className="rounded-full border border-line bg-glass px-4 py-2 text-sm"
-        onClick={() => document.documentElement.classList.toggle('dark')}
-      >
-        Ganti tema
-      </button>
-    </main>
+    <>
+      <div className="glow" aria-hidden="true"><span className="a" /><span className="b" /></div>
+      <NetworkBg active={isApp} />
+      {isAuth && (
+        <div className="auth-bg" aria-hidden="true">
+          <div className="wrap"><div className="main"><Nav inert /><Hero /></div></div>
+        </div>
+      )}
+      <div className="wrap">
+        <div className="main app page-in" key={path}>
+          <Nav user={isApp ? user : null} onLogout={logout} />
+          {page}
+        </div>
+      </div>
+      <button className="btn-glass theme-btn" type="button" onClick={toggleTheme}>{dark ? 'Versi terang' : 'Versi gelap'}</button>
+    </>
   );
+}
+
+export default function App() {
+  return <ToastProvider><Shell /></ToastProvider>;
 }

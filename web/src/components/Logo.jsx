@@ -16,11 +16,13 @@ export function LogoMark({ size = 24 }) {
   );
 }
 
-export function Logo() {
-  return (
-    <span className="inline-flex items-center gap-2 font-display text-xl font-bold tracking-tight">
-      <LogoMark />
+// bare: tanpa pembungkus font, dipakai di dalam .brand yang sudah bergaya.
+export function Logo({ bare = false }) {
+  const content = (
+    <>
+      <span className="logo-mark"><LogoMark /></span>
       Taskify
-    </span>
+    </>
   );
+  return bare ? content : <span className="brand">{content}</span>;
 }

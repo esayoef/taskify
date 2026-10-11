@@ -6,6 +6,9 @@ export const Arrow = ({ size = 18 }) => (
 export const Bell = ({ size = 13 }) => (
   <svg {...base} width={size} height={size} strokeWidth="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4" /></svg>
 );
+export const Mail = ({ size = 13 }) => (
+  <svg {...base} width={size} height={size} strokeWidth="2"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>
+);
 export const Check = ({ size = 13 }) => (
   <svg {...base} width={size} height={size} strokeWidth="2.4"><path d="M4 12l5 5L20 6" /></svg>
 );

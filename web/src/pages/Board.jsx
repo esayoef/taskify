@@ -6,7 +6,7 @@ import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, v
 import { CSS } from '@dnd-kit/utilities';
 import { api } from '../lib/api.js';
 import { navigate } from '../lib/router.js';
-import { LIST_COLORS, PRIORITY, between, dueInfo } from '../lib/format.js';
+import { LIST_COLORS, PRIORITY, between, dueInfo, remindLabel } from '../lib/format.js';
 import { Bell, Check, Clip } from '../components/Icons.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { NameModal } from './NameModal.jsx';
@@ -26,7 +26,8 @@ function CardTile({ card, done, overlay, onOpen }) {
       {card.description && <p>{card.description}</p>}
       <div className="tags">
         <span className={`pill ${PRIORITY[card.priority]}`}>{PRIORITY[card.priority]}</span>
-        {d && <span className={`due ${d.cls}`}>{card.remind !== 'none' && <Bell />}{d.label}</span>}
+        {d && <span className={`due ${d.cls}`}>{d.label}</span>}
+        {card.remind_at && !card.reminded_at && <span className="meta-i" title="Pengingat"><Bell />{remindLabel(card.remind_at)}</span>}
         {n > 0 && <span className={`meta-i${k === n ? ' ok' : ''}`}><Check />{k}/{n}</span>}
         {card.attachment_count > 0 && <span className="meta-i"><Clip />{card.attachment_count}</span>}
       </div>

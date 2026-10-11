@@ -1,4 +1,4 @@
--- Jalankan sekali di Supabase > SQL Editor. Isinya 001_init.sql + pencatatan migrasi,
+-- Jalankan sekali di Supabase > SQL Editor. Isinya 001_init.sql, 002_reminders.sql + pencatatan migrasi,
 -- supaya npm run migrate berikutnya tidak menjalankan ulang file ini.
 
 -- Skema awal Taskify (PRD v0.2 bagian 8).
@@ -80,5 +80,19 @@ create table notifications (
 );
 create index notifications_user_idx on notifications(user_id, created_at desc);
 
+-- Pengingat dengan tanggal dan jam pilihan pengguna, lewat lonceng dan/atau email.
+-- reminded_at diisi saat pengingat sudah dikirim, supaya tidak terkirim dua kali.
+alter table cards
+  add column remind_at timestamptz,
+  add column remind_bell boolean not null default true,
+  add column remind_email boolean not null default true,
+  add column reminded_at timestamptz;
+create index cards_remind_idx on cards(remind_at) where reminded_at is null;
+
+-- Bawa pilihan lama (hari H / 1 hari sebelum) ke jam pasti; yang sudah lewat dianggap terkirim.
+update cards set remind_at = case remind when 'same_day' then due_at else due_at - interval '1 day' end
+  where remind <> 'none' and due_at is not null;
+update cards set reminded_at = now() where remind_at <= now();
+
 create table if not exists schema_migrations (name text primary key, run_at timestamptz not null default now());
-insert into schema_migrations (name) values ('001_init.sql') on conflict do nothing;
+insert into schema_migrations (name) values ('001_init.sql'), ('002_reminders.sql') on conflict do nothing;

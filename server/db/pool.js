@@ -1,5 +1,8 @@
 import pg from 'pg';
 
+// bigint (id, count) dikembalikan sebagai number, bukan string. Aman karena id jauh di bawah 2^53.
+pg.types.setTypeParser(20, Number);
+
 let pool;
 
 // Satu pool per instance function. null kalau DATABASE_URL belum diatur.

@@ -95,7 +95,7 @@ update cards set remind_at = case remind when 'same_day' then due_at else due_at
 update cards set reminded_at = now() where remind_at <= now();
 
 -- Pengingat juga bisa dikirim ke Telegram (akun harus sudah dihubungkan ke bot).
-alter table cards add column remind_telegram boolean not null default false;
+alter table cards add column if not exists remind_telegram boolean not null default false;
 
 create table if not exists schema_migrations (name text primary key, run_at timestamptz not null default now());
 insert into schema_migrations (name) values ('001_init.sql'), ('002_reminders.sql'), ('003_telegram.sql') on conflict do nothing;

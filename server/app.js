@@ -9,6 +9,7 @@ import { listsRouter } from './routes/lists.js';
 import { cardsRouter, checklistRouter } from './routes/cards.js';
 import { cronRouter } from './routes/cron.js';
 import { notificationsRouter } from './routes/notifications.js';
+import { telegramRouter } from './routes/telegram.js';
 import { HttpError } from './http.js';
 
 // db: objek dengan query(sql, params) -> { rows }. Default pool PostgreSQL dari DATABASE_URL; tes memakai PGlite.
@@ -26,6 +27,7 @@ export function createApp({ db } = {}) {
   app.use('/api/health', healthRouter);
   app.use('/api/auth', authRouter);
   app.use('/api/cron', cronRouter);
+  app.use('/api/telegram', telegramRouter);
   app.use('/api/boards', requireUser, boardsRouter);
   app.use('/api/lists', requireUser, listsRouter);
   app.use('/api/cards', requireUser, cardsRouter);

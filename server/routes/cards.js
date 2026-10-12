@@ -41,13 +41,14 @@ cardsRouter.patch('/:id', wrap(async (req, res) => {
   }
   const remindBell = b.remind_bell === undefined ? card.remind_bell : Boolean(b.remind_bell);
   const remindEmail = b.remind_email === undefined ? card.remind_email : Boolean(b.remind_email);
+  const remindTelegram = b.remind_telegram === undefined ? card.remind_telegram : Boolean(b.remind_telegram);
   // Jam pengingat diubah: kirim ulang pada jam yang baru.
   const changed = b.remind_at !== undefined && (remindAt?.getTime() ?? null) !== (card.remind_at ? new Date(card.remind_at).getTime() : null);
   const remindedAt = changed ? null : card.reminded_at;
   const pos = position(b.position) ?? (listId !== card.list_id ? await nextPosition(db, 'cards', 'list_id', listId) : card.position);
   const r = await db.query(
     `update cards set list_id = $1, title = $2, description = $3, priority = $4, due_at = $5, remind = $6,
-       position = $7, remind_at = $9, remind_bell = $10, remind_email = $11, reminded_at = $12, updated_at = now()
+       position = $7, remind_at = $9, remind_bell = $10, remind_email = $11, reminded_at = $12, remind_telegram = $13, updated_at = now()
      where id = $8 returning *`,
     [
       listId,
@@ -62,6 +63,7 @@ cardsRouter.patch('/:id', wrap(async (req, res) => {
       remindBell,
       remindEmail,
       remindedAt,
+      remindTelegram,
     ],
   );
   res.json({ card: r.rows[0] });

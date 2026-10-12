@@ -14,7 +14,12 @@ notificationsRouter.get('/', wrap(async (req, res) => {
      where n.user_id = $1 order by n.created_at desc, n.id desc limit 30`, [req.userId],
   )).rows;
   const unread = (await db.query('select count(*)::int as n from notifications where user_id = $1 and read_at is null', [req.userId])).rows[0].n;
-  res.json({ notifications, unread });
+  // Jam pengingat lonceng berikutnya, supaya halaman bisa mengecek tepat waktu (dan berbunyi) tanpa menunggu polling.
+  const next = (await db.query(
+    `select min(c.remind_at) as at from cards c join lists l on l.id = c.list_id join boards b on b.id = l.board_id
+     where b.user_id = $1 and c.reminded_at is null and c.remind_bell and c.remind_at > now()`, [req.userId],
+  )).rows[0].at;
+  res.json({ notifications, unread, next_at: next });
 }));
 
 notificationsRouter.post('/read-all', wrap(async (req, res) => {

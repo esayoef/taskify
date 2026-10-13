@@ -1,7 +1,8 @@
 import { Arrow } from '../components/Icons.jsx';
 import { navigate } from '../lib/router.js';
 
-export function Hero({ onDemo, busy }) {
+// user: kalau masih ada sesi, tombol Masuk jadi "Buka board saya" dan ada pilihan keluar.
+export function Hero({ onDemo, busy, user, onLogout }) {
   return (
     <section className="hero">
       <div>
@@ -12,9 +13,13 @@ export function Hero({ onDemo, busy }) {
           <button className="cta" type="button" onClick={onDemo} disabled={busy}>
             {busy ? 'Menyiapkan demo...' : 'Coba Akun Demo'} <span className="arr"><Arrow /></span>
           </button>
-          <button className="btn-glass" type="button" onClick={() => navigate('/login')}>Masuk</button>
+          {user
+            ? <button className="btn-glass" type="button" onClick={() => navigate('/boards')}>Buka board saya</button>
+            : <button className="btn-glass" type="button" onClick={() => navigate('/login')}>Masuk</button>}
         </div>
-        <p className="meta">Akun demo: <code>demo@taskify.app</code> · data demo direset tiap hari</p>
+        {user
+          ? <p className="meta">Masuk sebagai <b>{user.isDemo ? 'Demo' : user.name}</b> · <a className="link-btn" onClick={onLogout}>Keluar</a></p>
+          : <p className="meta">Akun demo: <code>demo@taskify.app</code> · data demo direset tiap hari</p>}
       </div>
       <div className="orb-zone" aria-hidden="true"><div className="orb" /></div>
     </section>

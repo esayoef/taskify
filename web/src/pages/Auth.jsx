@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '../lib/api.js';
 import { navigate } from '../lib/router.js';
 
-export function Auth({ mode, onLogin, onDemo, busy }) {
+export function Auth({ mode, user, onLogin, onLogout, onDemo, busy }) {
   const reg = mode === 'register';
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [err, setErr] = useState('');
@@ -27,6 +27,21 @@ export function Auth({ mode, onLogin, onDemo, busy }) {
       setErr(e2.message);
       setSending(false);
     }
+  }
+
+  // Sesi lama masih aktif: tampilkan dulu, jangan langsung dilempar ke board.
+  if (user) {
+    return (
+      <div className="auth panel">
+        <h2>Kamu sudah masuk</h2>
+        <p className="lead">Sebagai <b>{user.isDemo ? 'Akun Demo' : user.name}</b>{user.isDemo ? '' : ` (${user.email})`}.</p>
+        <button className="cta plain full" type="button" onClick={() => navigate('/boards')}>Buka board saya</button>
+        <div className="divider">atau</div>
+        <button className="btn-glass full" style={{ justifyContent: 'center', padding: 12 }} type="button" onClick={onLogout}>
+          Keluar, lalu {reg ? 'daftar akun baru' : 'masuk dengan akun lain'}
+        </button>
+      </div>
+    );
   }
 
   return (

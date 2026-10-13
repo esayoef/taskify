@@ -43,11 +43,10 @@ function Shell() {
   const isApp = route.name === 'boards' || route.name === 'board';
   const isAuth = route.name === 'login' || route.name === 'register';
 
-  // Rute yang butuh login diarahkan ke /login; yang sudah login tidak perlu melihat form masuk.
+  // Rute yang butuh login diarahkan ke /login. Yang sudah login tetap bisa membuka /login untuk ganti akun.
   useEffect(() => {
     if (user === undefined) return;
     if (isApp && !user) navigate('/login', { replace: true });
-    if (isAuth && user) navigate('/boards', { replace: true });
     if (route.name === 'notfound') navigate(user ? '/boards' : '/', { replace: true });
   }, [user, path]);
 
@@ -67,16 +66,16 @@ function Shell() {
       setDemoBusy(false);
     }
   }
-  async function logout() {
+  async function logout(to = '/') {
     await api('/auth/logout', { method: 'POST' }).catch(() => {});
     setUser(null);
-    navigate('/');
+    navigate(to);
   }
 
   const ready = user !== undefined;
   let page = null;
-  if (route.name === 'landing') page = <Landing onDemo={demo} busy={demoBusy} />;
-  else if (isAuth) page = <Auth key={route.name} mode={route.name} onLogin={login} onDemo={demo} busy={demoBusy} />;
+  if (route.name === 'landing') page = <Landing onDemo={demo} busy={demoBusy} user={user} onLogout={() => logout('/')} />;
+  else if (isAuth) page = <Auth key={route.name} mode={route.name} user={user} onLogin={login} onLogout={() => logout(path)} onDemo={demo} busy={demoBusy} />;
   else if (ready && user && route.name === 'boards') page = <Boards user={user} />;
   else if (ready && user && route.name === 'board') page = <Board key={route.id} id={route.id} user={user} />;
 
@@ -91,7 +90,7 @@ function Shell() {
       )}
       <div className="wrap">
         <div className="main app page-in" key={path}>
-          <Nav user={isApp ? user : null} onLogout={logout} />
+          <Nav user={isApp ? user : null} onLogout={() => logout('/')} />
           {page}
           <footer className="copy">© 2026 Eza Efrizal</footer>
         </div>

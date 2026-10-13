@@ -40,7 +40,9 @@ describe('pengingat', () => {
   it('lonceng muncul saat jamnya tiba, sekali saja', async () => {
     const { agent, card, board } = await cardFor();
     await agent.patch(`/api/cards/${card.id}`).send({ remind_at: later(60) });
-    expect((await agent.get('/api/notifications')).body).toMatchObject({ notifications: [], unread: 0 });
+    const first = (await agent.get('/api/notifications')).body;
+    expect(first).toMatchObject({ notifications: [], unread: 0 });
+    expect(first.next_at).toBeTruthy();
 
     await agent.patch(`/api/cards/${card.id}`).send({ remind_at: ago(1) });
     let r = (await agent.get('/api/notifications')).body;
@@ -58,7 +60,7 @@ describe('pengingat', () => {
     await agent.patch(`/api/cards/${card.id}`).send({ remind_at: ago(1), remind_bell: false, remind_email: true });
     const sent = [];
     const r = await runReminders(db, { send: async (m) => { sent.push(m); return true; } });
-    expect(r).toEqual({ due: 1, bell: 0, email: 1 });
+    expect(r).toEqual({ due: 1, bell: 0, email: 1, telegram: 0 });
     expect(sent[0]).toMatchObject({ to: 'eza@contoh.com', subject: 'Pengingat: Bab 1' });
     expect((await agent.get('/api/notifications')).body.unread).toBe(0);
     expect((await runReminders(db, { send: async () => true })).due).toBe(0);
@@ -85,6 +87,6 @@ describe('pengingat', () => {
   it('endpoint cron butuh CRON_SECRET', async () => {
     expect((await request(app).post('/api/cron/reminders')).status).toBe(401);
     const ok = await request(app).post('/api/cron/reminders').set('authorization', 'Bearer cron-tes');
-    expect(ok.body).toEqual({ ok: true, due: 0, bell: 0, email: 0 });
+    expect(ok.body).toEqual({ ok: true, due: 0, bell: 0, email: 0, telegram: 0 });
   });
 });

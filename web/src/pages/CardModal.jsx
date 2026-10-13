@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
 import { PRIORITY, fromDateInput, fromDateTime, toDateInput, toTimeInput } from '../lib/format.js';
 import { Modal } from '../components/Modal.jsx';
-import { Bell, Mail } from '../components/Icons.jsx';
+import { Bell, Mail, Send } from '../components/Icons.jsx';
 
 // Isian pengingat. Default saat baru dinyalakan: tanggal tenggat (atau besok) jam 09.00.
 function remindForm(card) {
@@ -13,13 +13,14 @@ function remindForm(card) {
     remindTime: card.remind_at ? toTimeInput(card.remind_at) : '09:00',
     remindBell: card.remind_bell ?? true,
     remindEmail: card.remind_email ?? true,
+    remindTelegram: card.remind_telegram ?? false,
     savedRemind: card.remind_at ? new Date(card.remind_at).toISOString() : null,
     sent: Boolean(card.reminded_at),
   };
 }
 
 // Detail card. Field utama disimpan lewat tombol Simpan; checklist langsung tersimpan saat dicentang.
-export function CardModal({ cardId, listId, lists, onClose, onChanged }) {
+export function CardModal({ cardId, listId, lists, user, onClose, onChanged }) {
   const isNew = !cardId;
   const [form, setForm] = useState(isNew ? { title: '', description: '', list_id: listId, priority: 'medium', due: '', ...remindForm({}) } : null);
   const [items, setItems] = useState([]);
@@ -72,14 +73,14 @@ export function CardModal({ cardId, listId, lists, onClose, onChanged }) {
           const remindAt = form.remindOn ? fromDateTime(form.remindDate, form.remindTime) : null;
           if (form.remindOn) {
             if (!remindAt) return setErr('Isi tanggal dan jam pengingat.');
-            if (!form.remindBell && !form.remindEmail) return setErr('Pilih lonceng, email, atau keduanya.');
+            if (!form.remindBell && !form.remindEmail && !form.remindTelegram) return setErr('Pilih lonceng, email, atau Telegram.');
             if (remindAt !== form.savedRemind && new Date(remindAt) <= new Date()) return setErr('Jam pengingat sudah lewat.');
           }
           setBusy(true);
           setErr('');
           try {
             const body = { title, description: form.description.trim(), priority: form.priority, due_at: fromDateInput(form.due),
-              remind_at: remindAt, remind_bell: form.remindBell, remind_email: form.remindEmail };
+              remind_at: remindAt, remind_bell: form.remindBell, remind_email: form.remindEmail, remind_telegram: form.remindTelegram };
             if (isNew) {
               const { card } = await api(`/lists/${form.list_id}/cards`, { method: 'POST', body: { title } });
               await api(`/cards/${card.id}`, { method: 'PATCH', body });
@@ -122,7 +123,7 @@ export function CardModal({ cardId, listId, lists, onClose, onChanged }) {
             <div className="msec remind">
               <label className="remind-on">
                 <input type="checkbox" checked={form.remindOn} onChange={(e) => setForm({ ...form, remindOn: e.target.checked })} />
-                <span><b>Ingatkan saya</b><small>Pilih hari dan jam, lalu kirim lewat lonceng, email, atau keduanya.</small></span>
+                <span><b>Ingatkan saya</b><small>Pilih hari dan jam, lalu kirim lewat lonceng, email, atau Telegram.</small></span>
               </label>
               {form.remindOn && (
                 <>
@@ -137,7 +138,10 @@ export function CardModal({ cardId, listId, lists, onClose, onChanged }) {
                       onChange={(e) => setForm({ ...form, remindBell: e.target.checked })} /><Bell size={15} /> Lonceng</label>
                     <label className={form.remindEmail ? 'on' : ''}><input type="checkbox" checked={form.remindEmail}
                       onChange={(e) => setForm({ ...form, remindEmail: e.target.checked })} /><Mail size={15} /> Email</label>
+                    <label className={form.remindTelegram ? 'on' : ''}><input type="checkbox" checked={form.remindTelegram}
+                      onChange={(e) => setForm({ ...form, remindTelegram: e.target.checked })} /><Send size={15} /> Telegram</label>
                   </div>
+                  {form.remindTelegram && !user?.telegramLinked && <p className="hint">Telegram belum tersambung. Buka lonceng di menu atas, klik Atur, lalu Hubungkan Telegram.</p>}
                   {form.sent && fromDateTime(form.remindDate, form.remindTime) === form.savedRemind && <p className="hint">Pengingat ini sudah terkirim. Ubah tanggal atau jam untuk mengirim lagi.</p>}
                 </>
               )}

@@ -167,7 +167,10 @@ code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;backgroun
 .bell-wrap{position:relative}
 .bell{position:relative;display:grid;place-items:center;width:38px;height:38px}
 .bell b{position:absolute;top:2px;right:2px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:var(--danger);color:#fff;font-size:11px;display:grid;place-items:center}
-button.avatar{border:0;cursor:pointer}
+button.avatar{border:0;cursor:pointer;font:inherit;font-weight:600;font-size:13px}
+.bell.ring svg{animation:ring .9s ease}
+@keyframes ring{0%,100%{transform:rotate(0)}15%{transform:rotate(18deg)}30%{transform:rotate(-16deg)}45%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}75%{transform:rotate(4deg)}}
+.tg-box[hidden]{display:none}
 .bell-panel{background:var(--bg);white-space:normal;position:absolute;right:-60px;top:calc(100% + 12px);width:min(340px,calc(100vw - 32px));padding:14px;z-index:45;text-align:left;color:var(--fg)}
 .bp-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:15px}
 .bell-panel ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:300px;overflow:auto}

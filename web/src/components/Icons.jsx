@@ -9,6 +9,9 @@ export const Bell = ({ size = 13 }) => (
 export const Mail = ({ size = 13 }) => (
   <svg {...base} width={size} height={size} strokeWidth="2"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>
 );
+export const Send = ({ size = 13 }) => (
+  <svg {...base} width={size} height={size} strokeWidth="2" strokeLinejoin="round"><path d="M21 3L3 10.5l7 2.5 2.5 7L21 3zM10 13l5-5" /></svg>
+);
 export const Check = ({ size = 13 }) => (
   <svg {...base} width={size} height={size} strokeWidth="2.4"><path d="M4 12l5 5L20 6" /></svg>
 );

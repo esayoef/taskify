@@ -18,6 +18,7 @@ Transaction pooler dipilih karena Vercel Functions membuka koneksi pendek per re
 | `CRON_SECRET` | string acak lain, dipakai n8n untuk `/api/cron/*` |
 | `RESEND_API_KEY` | (opsional) kunci API dari resend.com untuk email pengingat. Tanpa ini email dilewati, lonceng tetap jalan |
 | `EMAIL_FROM` | (opsional) pengirim email, mis. `Taskify <pengingat@domainmu.com>`. Default `onboarding@resend.dev`, yang hanya bisa mengirim ke email pemilik akun Resend sampai domain diverifikasi |
+| `TELEGRAM_BOT_TOKEN` | (opsional) token bot dari @BotFather. Webhook terpasang otomatis saat pengguna pertama menekan Hubungkan Telegram |
 | `APP_URL` | (opsional) alamat aplikasi untuk link di email. Default `https://ezaefrizal-taskify.vercel.app` |
 
 3. **Deploy**. Cek `https://<domain>/api/health` harus menjawab `{"ok":true,"db":"ok"}`.

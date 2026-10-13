@@ -90,7 +90,7 @@ function Shell() {
       )}
       <div className="wrap">
         <div className="main app page-in" key={path}>
-          <Nav user={isApp ? user : null} onLogout={() => logout('/')} />
+          <Nav user={isApp ? user : null} onUser={setUser} onLogout={() => logout('/')} />
           {page}
           <footer className="copy">© 2026 Eza Efrizal</footer>
         </div>
